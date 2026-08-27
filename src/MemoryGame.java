@@ -41,6 +41,9 @@ public class MemoryGame {
     public void play() {
         Scanner scanner = new Scanner(System.in);
         int matchedPairs = 0;
+        int cardsRevealed = 0;
+        int lastRow = 0;
+        int lastColumn = 0;
 
         while (matchedPairs < cards.size() / 2) {
             displayGrid();
@@ -50,18 +53,31 @@ public class MemoryGame {
 
             if (isValidMove(row, column) && !isCardRevealed(row, column)) {
                 revealCard(row, column);
-                displayGrid();
+                cardsRevealed++;
+                if (cardsRevealed == 2) {
+                    if (checkForMatch(row, column, lastRow, lastColumn) == 1) {
+                        matchedPairs++;
+                        cardsRevealed = 0;
+                        System.out.println("Match found! Keep it up!");
+                    } else {
+                        // Show what card was before resetting
+                        displayGrid();
+                        System.out.println("Cards don't match. Try again.");
 
-                if (matchedPairs == checkForMatch()) {
-                    hideCards(row, column);
-                } else {
-                    matchedPairs++;
+                        // Reset
+                        hideCards(row, column);
+                        hideCards(lastRow, lastColumn);
+                        cardsRevealed = 0;
+                    }
                 }
             } else {
                 System.out.println("Invalid move. Try again.");
             }
-        }
 
+            lastRow = row;
+            lastColumn = column;
+        }
+        displayGrid();
         System.out.println("Congratulations! You won the game.");
     }
 
@@ -87,18 +103,8 @@ public class MemoryGame {
         grid[row][column] = cards.get(row * GRID_SIZE + column);
     }
 
-    private int checkForMatch() {
-        int count = 0;
-
-        for (int i = 0; i < GRID_SIZE; i++) {
-            for (int j = 0; j < GRID_SIZE; j++) {
-                if (grid[i][j] != HIDDEN_CARD_SYMBOL) {
-                    count++;
-                }
-            }
-        }
-
-        return count / 2;
+    private int checkForMatch(int row, int column, int lastRow, int lastColumn) {
+        return grid[row][column] == grid[lastRow][lastColumn] ? 1 : 0;
     }
 
     private void hideCards(int row, int column) {
